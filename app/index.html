@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Evaluación por casos · TSE013-1 Trabajo Social y Discapacidad</title>
+<title>Evaluación por casos · Trabajo Social · Universidad de Aysén</title>
 <style>
   :root{
     --fondo:#F6F4EF;
@@ -65,8 +65,7 @@
     font:inherit;letter-spacing:inherit;color:var(--texto);
     width:100%;min-height:7em;resize:vertical;
     background:var(--campo-fondo);
-    border:1px solid var(--borde);
-    border-left:3px solid var(--acento);
+    border:1px solid var(--acento);
     border-radius:4px;
     padding:0.5em 0.6em;
     margin:0.3em 0 1em;
@@ -98,7 +97,7 @@
     cursor:pointer;
   }
   .chip:hover,.chip:focus-visible{border-color:var(--acento);color:var(--acento-osc);outline:none;}
-  .nota-chips{font-size:0.92em;background:var(--panel);border-left:3px solid var(--acento);padding:0.6em 0.9em;border-radius:0 6px 6px 0;margin-bottom:1em;}
+  .nota-chips{font-size:0.92em;background:var(--panel);border:1px solid var(--borde);padding:0.6em 0.9em;border-radius:6px;margin-bottom:1em;}
   /* Barra fija superior */
   .barra{
     position:fixed;top:0;left:0;right:0;z-index:40;
@@ -118,12 +117,17 @@
     border:none;border-radius:6px;
     padding:0.55em 1.2em;cursor:pointer;
   }
-  button.boton:hover,button.boton:focus-visible{background:var(--acento-osc);outline:none;}
+  button.boton:not(:disabled):hover{background:var(--acento-osc);}
   button.boton.secundario{background:#fff;color:var(--acento-osc);border:2px solid var(--acento);}
-  button.boton.secundario:hover,button.boton.secundario:focus-visible{background:var(--panel);outline:none;}
+  button.boton.secundario:not(:disabled):hover{background:var(--panel);}
   button.boton[disabled]{opacity:0.45;cursor:not-allowed;}
-  body.con-barra .contenedor{padding-top:5.5rem;}
-  /* Pantallas a página completa (portada, reglas) */
+  button.boton:focus-visible,.portada-sel :is(select,input,button):focus-visible{
+    outline:2px solid var(--acento-osc);outline-offset:3px;
+  }
+  @media screen{
+    body.con-barra .contenedor{padding-top:var(--alto-barra, 7rem);}
+  }
+  /* Pantalla de reglas */
   .inicio{
     position:fixed;inset:0;z-index:100;
     background:var(--fondo);
@@ -140,53 +144,97 @@
   .inicio ul{margin:0 0 1.4em;padding-left:1.4em;}
   .inicio li{margin-bottom:0.7em;}
   /* Portada con selección de casos */
-  .portada-sel{text-align:center;}
-  .portada-sel img.logo{max-width:520px;width:100%;height:auto;}
-  .portada-sel .linea-curso{margin:1em 0 0.4em;color:#5B666B;}
-  .portada-sel .nombre-eva{font-weight:bold;font-size:1.5rem;color:var(--acento-osc);margin:0.2em 0;}
-  .bloque-datos{text-align:left;background:var(--panel);border-radius:8px;padding:1em 1.2em;margin:1.4em 0;}
-  .bloque-datos label{display:block;margin-bottom:0.9em;}
-  .bloque-datos input{width:100%;max-width:32ch;}
-  .selector-evaluacion{text-align:left;margin:1.4em 0;}
-  .selector-evaluacion label{display:block;font-weight:bold;margin-bottom:0.3em;}
-  .selector-evaluacion select{
-    font:inherit;color:var(--texto);background:var(--campo-fondo);
-    border:1px solid var(--acento);border-radius:4px;padding:0.4em;
-    width:100%;
+  .portada-sel{
+    position:fixed;inset:0;z-index:100;
+    overflow:auto;scroll-padding-bottom:6rem;
+    background:var(--fondo);
   }
-  .selector-evaluacion select:focus-visible{outline:2px solid var(--acento-osc);outline-offset:2px;}
-  .selector-evaluacion p{margin:0.6em 0 0;}
-  .aviso-correo{color:var(--acento-osc);font-size:0.88em;display:none;margin:-0.4em 0 0.8em;}
+  .portada-ancho{width:min(100%, 72rem);margin-inline:auto;padding-inline:clamp(1rem, 4vw, 2.5rem);}
+  .portada-marca{background:#fff;border-top:4px solid var(--acento);}
+  .portada-marca .portada-ancho{padding-block:0.5rem;}
+  .portada-marca .logo{display:block;width:clamp(12.5rem, 25vw, 17rem);max-width:100%;height:auto;}
+  .portada-intro{
+    background:var(--panel);border-block:1px solid var(--borde);
+    padding-block:clamp(1.25rem, 3vw, 2rem);
+  }
+  .portada-intro h1{
+    font-size:clamp(1.6rem, 4vw, 3rem);line-height:1.15;
+    letter-spacing:-0.035em;margin:0 0 0.35em;
+  }
+  .portada-intro .linea-curso{color:var(--acento);font-weight:bold;margin:0 0 0.25em;}
+  .portada-intro .cita{font-style:italic;max-width:74ch;margin:0;text-wrap:pretty;}
+  .portada-contenido{padding-block:clamp(1.5rem, 4vw, 2rem);}
+  .preparacion{display:grid;gap:1.5rem;align-items:start;}
+  .portada-sel h2{
+    border:0;padding:0;margin:0 0 0.6em;
+    font-size:clamp(1.15rem, 2.5vw, 1.5rem);
+  }
+  .portada-sel label{display:block;font-weight:bold;margin-bottom:0.3em;}
+  .campo-portada + .campo-portada{margin-top:0.9rem;}
+  .portada-sel :is(select,input.campo){
+    display:block;width:100%;min-width:0;min-height:44px;
+    font:inherit;font-size:1rem;letter-spacing:inherit;
+    color:var(--texto);background:var(--campo-fondo);
+    border:1px solid var(--acento);border-radius:6px;padding:0.55em 0.65em;
+  }
+  .portada-sel input::placeholder{color:#5B666B;opacity:1;}
+  .portada-sel select:disabled{background:var(--panel);color:var(--texto);opacity:1;}
+  .datos-estudiante{border-top:1px solid var(--borde);margin-top:1.4rem;padding-top:1.4rem;}
+  .resumen-evaluacion{
+    background:var(--panel);border-top:3px solid var(--acento);
+    padding:clamp(1rem, 3vw, 1.6rem);font-size:0.95em;
+  }
+  .resumen-evaluacion p{margin-bottom:0.9em;}
+  .resumen-evaluacion p:last-child{margin-bottom:0;}
+  .ayuda-portada{color:#5B666B;font-size:0.9em;}
+  .campo-portada p{margin:0.5em 0 0;}
+  #estado-nivel{color:var(--acento);font-weight:bold;}
+  #estado-nivel:empty{margin:0;}
+  .aviso-correo{color:var(--acento-osc);font-size:0.9em;display:none;}
   .aviso-correo.visible{display:block;}
+  .seleccion-casos{border-top:1px solid var(--borde);margin-top:1.65rem;padding-top:1.2rem;}
+  .seleccion-casos .ayuda-portada{margin-bottom:0.85rem;}
   .tarjetas-casos{
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));
-    gap:0.9em;margin:1em 0 1.2em;text-align:left;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 24rem),1fr));
+    column-gap:1.5rem;border-top:1px solid var(--borde);
   }
   .tarjeta-caso{
-    border:1px solid var(--borde);border-radius:8px;
-    background:var(--campo-fondo);
-    padding:0.8em 1em 0.9em;cursor:pointer;
-    font:inherit;text-align:left;width:100%;
-    position:relative;
+    display:grid;grid-template-columns:1.2em minmax(0, 1fr);
+    gap:0.75em;align-content:start;
+    border:0;border-bottom:1px solid var(--borde);background:transparent;
+    padding:1em 0.55em;cursor:pointer;
+    font:inherit;text-align:left;color:var(--texto);
   }
-  .tarjeta-caso:hover,.tarjeta-caso:focus-visible{border-color:var(--acento);outline:none;}
-  .tarjeta-caso[aria-checked="true"]{border:2px solid var(--acento);background:var(--panel);}
+  .tarjeta-caso:not(:disabled):hover{background:var(--campo-fondo);}
+  .tarjeta-caso[aria-checked="true"],
+  .tarjeta-caso[aria-checked="true"]:not(:disabled):hover{background:var(--panel);}
+  .tarjeta-caso:disabled{opacity:1;cursor:default;}
   .tarjeta-caso .marca{
-    display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.15em;
-    border:2px solid var(--acento);border-radius:4px;margin-right:0.4em;
-    background:#fff;text-align:center;line-height:1.05em;color:#fff;font-weight:bold;
+    display:grid;place-items:center;width:1.2em;height:1.2em;margin-top:0.15em;
+    border:2px solid var(--acento);border-radius:4px;
+    background:#fff;color:#fff;font-weight:bold;line-height:1;
   }
   .tarjeta-caso[aria-checked="true"] .marca{background:var(--acento);}
-  .tarjeta-caso .marca::before{content:"";}
   .tarjeta-caso[aria-checked="true"] .marca::before{content:"✓";}
-  .tarjeta-caso .t{font-weight:bold;color:var(--acento-osc);display:block;margin-bottom:0.25em;}
-  .tarjeta-caso .terr{font-size:0.85em;color:#5B666B;display:block;margin-bottom:0.4em;}
-  .tarjeta-caso .res{font-size:0.88em;display:block;}
+  .tarjeta-caso .t{display:block;font-weight:bold;color:var(--acento-osc);line-height:1.4;}
+  .tarjeta-caso .terr{display:block;font-size:0.88em;color:var(--acento);margin:0.2em 0;}
+  .tarjeta-caso .res{display:block;font-size:0.9em;}
   .tarjeta-caso .tag-muestra{
     display:inline-block;font-size:0.72em;background:var(--acento);color:#fff;
     border-radius:4px;padding:0 0.5em;margin-left:0.5em;vertical-align:middle;
   }
-  .contador-sel{font-weight:bold;color:var(--acento-osc);margin:0.4em 0 1em;}
+  .portada-pie{
+    position:sticky;bottom:0;
+    background:#fff;border-top:1px solid var(--borde);
+    padding-block:0.65rem max(0.65rem, env(safe-area-inset-bottom));
+  }
+  .portada-pie .portada-ancho{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;}
+  .portada-pie .boton{min-height:44px;margin-inline-start:auto;}
+  .portada-pie .boton:disabled{opacity:1;background:var(--panel);color:var(--texto);}
+  .contador-sel{font-size:0.88em;font-weight:bold;color:var(--acento-osc);margin:0;}
+  @media (min-width:54rem){
+    .preparacion{grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr);gap:clamp(2rem, 5vw, 4rem);}
+  }
   .tabla-integrantes{overflow-x:auto;}
   .tabla-integrantes:focus-visible{outline:2px solid var(--acento-osc);outline-offset:2px;}
   .ficha-rsh td{width:50%;overflow-wrap:anywhere;}
@@ -237,11 +285,11 @@
     max-width:90%;
   }
   .toast.visible{opacity:1;}
+  #pantalla-portada:not([hidden]) ~ .toast{bottom:5rem;}
   .solo-impresion{display:none;}
   .pie-pdf{margin-top:2.5em;padding-top:1em;border-top:2px solid var(--acento);font-size:0.9em;}
   @media screen and (max-width:560px){
     .inicio .tarjeta{width:100%;padding:1.2em;min-width:0;}
-    body.con-barra .contenedor{padding-top:var(--alto-barra, 7rem);}
   }
   @media print{
     body{background:#fff;font-size:11pt;}
@@ -267,78 +315,102 @@
 <body>
 
 <!-- ==================== PORTADA: datos, explicación y selección de casos ==================== -->
-<div class="inicio no-print" id="pantalla-portada">
-  <div class="tarjeta portada-sel">
-    <img class="logo" src="assets/logo-depto.png" alt="Logo del Departamento de Trabajo Social, Universidad de Aysén">
-    <p class="linea-curso" id="curso-portada">TSE013-1 · Trabajo Social y Discapacidad · Universidad de Aysén</p>
-    <p class="nombre-eva">Evaluación por casos</p>
-    <p class="cita" id="cita-portada" style="font-style:italic;">«Un caso, varias miradas: discapacidad, Estado y territorio en la Región de Aysén»</p>
-
-    <div class="selector-evaluacion">
-      <label for="curso">Asignatura</label>
-      <select id="curso">
-        <option value="TSE013-1">TSE013-1 · Trabajo Social y Discapacidad</option>
-        <option value="TS1034-1">TS1034-1 · Trabajo Social, Pobreza y Exclusión Social</option>
-      </select>
+<main class="portada-sel no-print" id="pantalla-portada" aria-labelledby="titulo-portada">
+  <header class="portada-marca">
+    <div class="portada-ancho">
+      <img class="logo" src="assets/logo-depto.png" width="1950" height="685"
+        alt="Universidad de Aysén, Departamento de Ciencias Sociales y Humanidades">
     </div>
-
-    <div class="bloque-datos" id="resumen-discapacidad">
-      <p><strong>Sobre esta evaluación.</strong> Instrumento sumativo (ponderación <strong>20%</strong>) que evalúa el
-      <strong>RAE 1</strong> del curso: analizar situaciones de discapacidad desde los modelos y marcos teóricos estudiados,
-      en contextos territoriales de la Región de Aysén.</p>
-      <p><strong>Estructura:</strong> el banco contiene <strong>10 casos</strong>; usted elige y resuelve <strong>2</strong>.
-      Cada caso tiene relato, línea de tiempo, ficha de caracterización, tabla de verificación y tres lecturas con espacios
-      por completar y justificar.</p>
-      <p><strong>Puntaje total: 60 puntos</strong> = 2 casos × 30 puntos (15 espacios de lectura + 6 justificaciones +
-      5 datos de ficha + 4 datos de tabla, por caso).</p>
+  </header>
+  <div class="portada-intro">
+    <div class="portada-ancho">
+      <h1 id="titulo-portada">Evaluación por casos</h1>
+      <p class="linea-curso" id="curso-portada">TSE013-1 · Trabajo Social y Discapacidad</p>
+      <p class="cita" id="cita-portada">«Un caso, varias miradas: discapacidad, Estado y territorio en la Región de Aysén»</p>
     </div>
-
-    <div class="bloque-datos" id="resumen-pobreza" hidden>
-      <p><strong>Sobre esta evaluación.</strong> Instrumento individual de ponderación <strong>20%</strong> (RAE 2).
-        Reemplaza la exposición en dupla. Cada caso incluye una cartola RSH, una tabla de integrantes ya informada
-        y lecturas desde Bertalanffy, Bronfenbrenner y Luhmann.</p>
-      <p><strong>Puntaje:</strong> 1 punto por cada casilla de la cartola, cada espacio de lectura y cada justificación correcta.
-        Solo cuentan los casos seleccionados.</p>
-      <div class="selector-evaluacion">
-        <label for="nivel">Nivel de dificultad</label>
-        <select id="nivel" aria-describedby="ayuda-nivel estado-nivel">
-          <option value="">Seleccione un nivel</option>
-          <option value="2">Nivel 1 · 2 casos · 70% de exigencia</option>
-          <option value="3">Nivel 2 · 3 casos · 65% de exigencia</option>
-          <option value="4">Nivel 3 · 4 casos · 60% de exigencia</option>
-          <option value="5">Nivel 4 · 5 casos · 50% de exigencia</option>
-        </select>
-        <p id="ayuda-nivel" class="sub">A más casos, menor es el porcentaje de puntos que necesitas para obtener un 4,0.
-          La escala va de 1,0 (0% de logro) a 7,0 (100%).</p>
-        <p id="estado-nivel" role="status"></p>
-      </div>
-    </div>
-
-    <div class="bloque-datos">
-      <label for="nombre">Nombre completo:
-        <input class="campo" type="text" id="nombre" autocomplete="off">
-      </label>
-      <label for="email">Correo institucional:
-        <input class="campo" type="email" id="email" autocomplete="off" placeholder="nombre.apellido@estudiante.uaysen.cl">
-      </label>
-      <p class="aviso-correo" id="aviso-correo">El correo ingresado no parece institucional (se espera un dominio uaysen.cl).</p>
-    </div>
-
-    <div id="seleccion-casos">
-      <h2 id="titulo-casos" style="border-top:none;margin-top:0.6em;padding-top:0;">Elija los 2 casos que resolverá</h2>
-      <p class="sub" id="ayuda-casos" style="font-size:0.9em;">La selección es definitiva al comenzar la evaluación.</p>
-      <div class="tarjetas-casos" id="tarjetas-casos" role="group" aria-labelledby="titulo-casos"></div>
-      <p class="contador-sel" id="contador-sel" role="status">0 de 2 seleccionados</p>
-    </div>
-
-    <button class="boton" id="btn-continuar" disabled>Continuar</button>
   </div>
-</div>
+
+  <div class="portada-ancho portada-contenido">
+    <div class="preparacion">
+      <div>
+        <section aria-labelledby="titulo-config">
+          <h2 id="titulo-config">Configura tu evaluación</h2>
+          <div class="campo-portada">
+            <label for="curso">Asignatura</label>
+            <select id="curso">
+              <option value="TSE013-1">Discapacidad</option>
+              <option value="TS1034-1">Pobreza y Exclusión Social</option>
+            </select>
+          </div>
+          <div class="campo-portada" id="config-nivel" hidden>
+            <label for="nivel">Nivel de dificultad</label>
+            <select id="nivel" aria-describedby="ayuda-nivel">
+              <option value="">Selecciona un nivel</option>
+              <option value="2">Nivel 1 · 2 casos · 70%</option>
+              <option value="3">Nivel 2 · 3 casos · 65%</option>
+              <option value="4">Nivel 3 · 4 casos · 60%</option>
+              <option value="5">Nivel 4 · 5 casos · 50%</option>
+            </select>
+            <p id="ayuda-nivel" class="ayuda-portada">A más casos, menor exigencia para el 4,0.
+              Escala: 1,0 (0% de logro) a 7,0 (100%).</p>
+            <p id="estado-nivel" role="status"></p>
+          </div>
+        </section>
+
+        <section class="datos-estudiante" aria-labelledby="titulo-datos">
+          <h2 id="titulo-datos">Datos del estudiante</h2>
+          <div class="campo-portada">
+            <label for="nombre">Nombre completo</label>
+            <input class="campo" type="text" id="nombre" autocomplete="off">
+          </div>
+          <div class="campo-portada">
+            <label for="email">Correo institucional</label>
+            <input class="campo" type="email" id="email" autocomplete="off" placeholder="nombre@estudiante.uaysen.cl">
+            <p class="aviso-correo" id="aviso-correo">El correo ingresado no parece institucional (se espera un dominio uaysen.cl).</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="resumen-evaluacion" aria-labelledby="titulo-resumen">
+        <h2 id="titulo-resumen">Sobre esta evaluación</h2>
+        <div id="resumen-discapacidad">
+          <p>Instrumento sumativo (ponderación <strong>20%</strong>) que evalúa el
+          <strong>RAE 1</strong> del curso: analizar situaciones de discapacidad desde los modelos y marcos teóricos estudiados,
+          en contextos territoriales de la Región de Aysén.</p>
+          <p><strong>Estructura:</strong> el banco contiene <strong>10 casos</strong>; eliges y resuelves <strong>2</strong>.
+          Cada caso tiene relato, línea de tiempo, ficha de caracterización, tabla de verificación y tres lecturas con espacios
+          por completar y justificar.</p>
+          <p><strong>Puntaje total: 60 puntos</strong> = 2 casos × 30 puntos (15 espacios de lectura + 6 justificaciones +
+          5 datos de ficha + 4 datos de tabla, por caso).</p>
+        </div>
+        <div id="resumen-pobreza" hidden>
+          <p>Instrumento individual de ponderación <strong>20%</strong> (RAE 2).
+            Reemplaza la exposición en dupla. Cada caso incluye una cartola RSH, una tabla de integrantes ya informada
+            y lecturas desde Bertalanffy, Bronfenbrenner y Luhmann.</p>
+          <p><strong>Puntaje:</strong> 1 punto por cada casilla de la cartola, cada espacio de lectura y cada justificación correcta.
+            Solo cuentan los casos seleccionados.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="seleccion-casos" id="seleccion-casos" aria-labelledby="titulo-casos">
+      <h2 id="titulo-casos">Elige 2 casos</h2>
+      <p class="ayuda-portada" id="ayuda-casos">La selección es definitiva al comenzar la evaluación.</p>
+      <div class="tarjetas-casos" id="tarjetas-casos" role="group" aria-labelledby="titulo-casos"></div>
+    </section>
+  </div>
+  <footer class="portada-pie">
+    <div class="portada-ancho">
+      <p class="contador-sel" id="contador-sel" role="status">0 de 2 seleccionados</p>
+      <button class="boton" id="btn-continuar" type="button" disabled>Continuar</button>
+    </div>
+  </footer>
+</main>
 
 <!-- ==================== Pantalla de reglas y consentimiento ==================== -->
 <div class="inicio no-print" id="pantalla-inicio" role="dialog" aria-modal="true" aria-labelledby="titulo-inicio" hidden>
   <div class="tarjeta">
-    <h1 id="titulo-inicio">Antes de comenzar</h1>
+    <h1 id="titulo-inicio" tabindex="-1">Antes de comenzar</h1>
     <p><strong id="curso-reglas">Evaluación por casos · TSE013-1 Trabajo Social y Discapacidad</strong></p>
     <p id="nivel-reglas" hidden></p>
     <p>Esta evaluación se rinde en pantalla completa. Salir de la pestaña, cambiar de ventana o minimizar será registrado y reportado al docente en el PDF final.</p>
@@ -509,35 +581,43 @@
       b.disabled = esPobreza() && (!!inicioTS || nivel === RSH_CASOS.length);
       b.dataset.casoId = c.id;
       var esMuestra = /MUESTRA/.test(c.titulo) || /MUESTRA/.test(c.resumen || "");
+      var detalle = " (" + c.territorio + ") - " + c.resumen;
+      var titulo = c.titulo.endsWith(detalle) ? c.titulo.slice(0, -detalle.length) : c.titulo;
       b.innerHTML =
-        '<span class="t"><span class="marca" aria-hidden="true"></span>' + esc(c.titulo) +
+        '<span class="marca" aria-hidden="true"></span><span><span class="t">' + esc(titulo) +
         (esMuestra ? '<span class="tag-muestra">MUESTRA</span>' : '') + '</span>' +
         '<span class="terr">Territorio: ' + esc(c.territorio) + '</span>' +
-        '<span class="res">' + esc(c.resumen) + '</span>';
+        '<span class="res">' + esc(c.resumen) + '</span></span>';
       cont.appendChild(b);
     });
     actualizarContadorSel();
   }
   function actualizarContadorSel(){
-    $("contador-sel").textContent = seleccion.length + " de " + cantidadCasos() + " seleccionados";
+    var cantidad = cantidadCasos();
+    $("contador-sel").textContent = cantidad
+      ? seleccion.length + " de " + cantidad + " seleccionados" : "Elige un nivel para continuar";
     validarContinuar();
   }
   function actualizarPortada(){
     var pobreza = esPobreza();
-    $("curso-portada").textContent = CURSOS[curso].nombre + " · Universidad de Aysén";
+    toast.classList.remove("visible");
+    toast.textContent = "";
+    $("curso-portada").textContent = CURSOS[curso].nombre;
     $("cita-portada").textContent = CURSOS[curso].titulo;
     $("curso-reglas").textContent = "Evaluación por casos · " + CURSOS[curso].nombre;
     $("curso-barra").textContent = curso;
     $("resumen-discapacidad").hidden = pobreza;
     $("resumen-pobreza").hidden = !pobreza;
+    $("config-nivel").hidden = !pobreza;
     $("nivel").value = nivel || "";
     $("nivel").disabled = pobreza && !!inicioTS;
-    $("estado-nivel").textContent = pobreza && nivel ? resumenNivel() : "";
+    $("estado-nivel").textContent = pobreza && nivel
+      ? "Para el 4,0 necesitas el " + EXIGENCIAS_RSH[nivel] + "% de los puntos." : "";
     $("nivel-reglas").hidden = !pobreza || !nivel;
     $("nivel-reglas").textContent = pobreza && nivel ? resumenNivel() : "";
     $("seleccion-casos").hidden = pobreza && !nivel;
     $("titulo-casos").textContent = pobreza && nivel === RSH_CASOS.length
-      ? "Casos incluidos en la evaluación" : "Elija los " + cantidadCasos() + " casos que resolverá";
+      ? "Casos incluidos en la evaluación" : "Elige " + cantidadCasos() + " casos";
     $("ayuda-casos").textContent = pobreza && inicioTS
       ? "Esta evaluación ya comenzó. El nivel y los casos no se pueden cambiar."
       : pobreza && nivel === RSH_CASOS.length
@@ -614,8 +694,9 @@
     irAReglas();
   });
   function irAReglas(){
-    $("pantalla-portada").style.display = "none";
+    $("pantalla-portada").hidden = true;
     $("pantalla-inicio").hidden = false;
+    $("titulo-inicio").focus();
   }
 
   /* ==================== RENDER DE CASOS ==================== */
