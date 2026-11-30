@@ -418,7 +418,7 @@
       <li>Tus respuestas se guardan automáticamente en este computador a medida que escribes.</li>
       <li>El pegado de texto, el menú contextual y los atajos del navegador están deshabilitados durante la evaluación.</li>
       <li>La barra superior muestra el tiempo transcurrido y las salidas registradas.</li>
-      <li>Al terminar, usa el botón «Enviar evaluación». El botón «Descargar PDF» es tu respaldo: genera una copia local de tu entrega con el registro de integridad.</li>
+      <li>Al terminar, usa el botón «Enviar evaluación». Luego se abrirá automáticamente la descarga del PDF de tu entrega: guárdalo y <strong>súbelo a la plataforma de la universidad</strong>. El PDF es obligatorio, porque la revisión se hará sobre ese documento.</li>
     </ul>
     <button class="boton" id="btn-comenzar">Comenzar evaluación</button>
   </div>
@@ -482,9 +482,9 @@
   <div class="tarjeta">
     <h1>Evaluación enviada</h1>
     <p id="confirmacion-detalle">Tus respuestas fueron enviadas correctamente.</p>
-    <p>Guarda además una copia local de tu entrega (incluye el registro de integridad):</p>
+    <p><strong>Paso obligatorio:</strong> descarga el PDF de tu entrega (en el diálogo elige «Guardar como PDF») y súbelo a la plataforma de la universidad. La revisión se realizará sobre ese PDF.</p>
     <button class="boton" id="btn-pdf-final" type="button">Descargar PDF</button>
-    <p class="sub" style="font-size:0.85em;margin-top:1.2em;">Ya puedes cerrar esta ventana.</p>
+    <p class="sub" id="confirmacion-cierre" style="font-size:0.85em;margin-top:1.2em;">No cierres esta ventana hasta guardar el PDF.</p>
   </div>
 </div>
 
@@ -531,6 +531,7 @@
   var ultimoCampo = null;
   var imprimiendo = false;
   var enviando = false;
+  var envioConfirmado = false, envioId = "", envioTS = 0, pdfAbierto = false;
   var inicioTS = null;         // timestamp de inicio (entrada a pantalla completa)
   var inicioISO = null;
   var cronoTimer = null;
@@ -921,6 +922,7 @@
         '<p id="pie-identidad"></p>' +
         '<p id="pie-tiempo"></p>' +
         '<p id="pie-integridad"></p>' +
+        '<p id="pie-envio"></p>' +
       '</footer>';
     $("casos-contenido").innerHTML = html;
     construirBanco();
@@ -1111,6 +1113,9 @@
       "Registro de integridad: " + salidas.length +
       (salidas.length === 1 ? " salida de la ventana" : " salidas de la ventana") +
       (salidas.length ? " (" + horas + ")." : ".");
+    $("pie-envio").textContent = envioConfirmado
+      ? "Envío en línea confirmado · ID: " + (envioId || "—") + " · " + new Date(envioTS).toLocaleString("es-CL")
+      : "Envío en línea: no confirmado al generar este PDF.";
   }
   window.addEventListener("beforeprint", prepararImpresion);
   function descargarPDF(){
@@ -1123,6 +1128,18 @@
   $("btn-pdf-final").addEventListener("click", descargarPDF);
   window.addEventListener("afterprint", function(){
     setTimeout(function(){ imprimiendo = false; }, 1000);
+    if(envioConfirmado && !pdfAbierto){
+      pdfAbierto = true;
+      $("btn-pdf-final").textContent = "Descargar PDF nuevamente";
+      $("confirmacion-cierre").textContent =
+        "Si guardaste el PDF, súbelo a la plataforma de la universidad. Luego puedes cerrar esta ventana.";
+    }
+  });
+  window.addEventListener("beforeunload", function(ev){
+    if(envioConfirmado && !pdfAbierto){
+      ev.preventDefault();
+      ev.returnValue = "";
+    }
   });
 
   /* ==================== Envío a Apps Script ==================== */
@@ -1194,6 +1211,9 @@
       if(resultado.ok !== true || (esPobreza() && resultado.instrumento !== curso)){
         throw new Error("El sistema no confirmó la recepción del envío.");
       }
+      envioConfirmado = true;
+      envioId = resultado.envioId || "";
+      envioTS = Date.now();
       limpiarAutoguardado();
       if(cronoTimer){ clearInterval(cronoTimer); }
       $("confirmacion-detalle").textContent =
@@ -1201,6 +1221,7 @@
         "). Duración registrada: " + formatoDuracion(duracionSeg()) + ".";
       $("confirmacion").classList.add("visible");
       $("aviso-guardado").textContent = "Evaluación enviada";
+      setTimeout(descargarPDF, 600);
     }).catch(function(error){
       var detalle = error.message === "El envío en línea para TS1034-1 todavía no está habilitado."
         ? error.message : "No se pudo confirmar la recepción de tus respuestas.";

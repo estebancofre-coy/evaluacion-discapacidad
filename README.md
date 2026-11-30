@@ -7,7 +7,7 @@ Este repositorio público contiene la aplicación de rendición, no el código d
 ## Estructura del repositorio
 
 - **`app/`** — Aplicación web de la evaluación (HTML/JS puro, sin dependencias externas).
-  - `index.html` — Selección de asignatura y casos, autoguardado separado por asignatura, cronómetro, PDF y envío.
+  - `index.html` — Selección de asignatura y casos, autoguardado separado por asignatura, cronómetro, PDF y envío. En ambas asignaturas, al confirmarse el envío en línea se abre automáticamente la descarga del PDF (con el ID de envío en el pie); el estudiante debe subir ese PDF a la plataforma de la universidad, donde se revisa offline.
   - `casos-data.js` — Banco de 10 casos de Discapacidad (generado, no editar a mano).
   - `casos-rsh.js` — Banco de 5 casos RSH del instrumento v3, sin genogramas ni claves de corrección.
   - `assets/` — Logo del Departamento, líneas de tiempo e ilustraciones de contexto.
