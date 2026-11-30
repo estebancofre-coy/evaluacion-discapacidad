@@ -147,10 +147,19 @@
   .bloque-datos{text-align:left;background:var(--panel);border-radius:8px;padding:1em 1.2em;margin:1.4em 0;}
   .bloque-datos label{display:block;margin-bottom:0.9em;}
   .bloque-datos input{width:100%;max-width:32ch;}
+  .selector-evaluacion{text-align:left;margin:1.4em 0;}
+  .selector-evaluacion label{display:block;font-weight:bold;margin-bottom:0.3em;}
+  .selector-evaluacion select{
+    font:inherit;color:var(--texto);background:var(--campo-fondo);
+    border:1px solid var(--acento);border-radius:4px;padding:0.4em;
+    width:100%;
+  }
+  .selector-evaluacion select:focus-visible{outline:2px solid var(--acento-osc);outline-offset:2px;}
+  .selector-evaluacion p{margin:0.6em 0 0;}
   .aviso-correo{color:var(--acento-osc);font-size:0.88em;display:none;margin:-0.4em 0 0.8em;}
   .aviso-correo.visible{display:block;}
   .tarjetas-casos{
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));
     gap:0.9em;margin:1em 0 1.2em;text-align:left;
   }
   .tarjeta-caso{
@@ -178,6 +187,11 @@
     border-radius:4px;padding:0 0.5em;margin-left:0.5em;vertical-align:middle;
   }
   .contador-sel{font-weight:bold;color:var(--acento-osc);margin:0.4em 0 1em;}
+  .tabla-integrantes{overflow-x:auto;}
+  .tabla-integrantes:focus-visible{outline:2px solid var(--acento-osc);outline-offset:2px;}
+  .ficha-rsh td{width:50%;overflow-wrap:anywhere;}
+  .ficha-rsh .campo{min-width:0;}
+  .imagen-rsh img{display:block;}
   /* Modal de advertencia */
   .modal-fondo{
     position:fixed;inset:0;z-index:120;
@@ -225,6 +239,10 @@
   .toast.visible{opacity:1;}
   .solo-impresion{display:none;}
   .pie-pdf{margin-top:2.5em;padding-top:1em;border-top:2px solid var(--acento);font-size:0.9em;}
+  @media screen and (max-width:560px){
+    .inicio .tarjeta{width:100%;padding:1.2em;min-width:0;}
+    body.con-barra .contenedor{padding-top:var(--alto-barra, 7rem);}
+  }
   @media print{
     body{background:#fff;font-size:11pt;}
     .no-print{display:none !important;}
@@ -239,6 +257,7 @@
     .nota-chips{display:none;}
     .justificacion{background:#fff;}
     .solo-impresion{display:block;}
+    .tabla-integrantes{overflow:visible;}
     h2{break-after:avoid;}
     table,figure{break-inside:avoid;}
     .lectura{break-inside:avoid;}
@@ -251,11 +270,19 @@
 <div class="inicio no-print" id="pantalla-portada">
   <div class="tarjeta portada-sel">
     <img class="logo" src="assets/logo-depto.png" alt="Logo del Departamento de Trabajo Social, Universidad de Aysén">
-    <p class="linea-curso">TSE013-1 · Trabajo Social y Discapacidad · Universidad de Aysén</p>
+    <p class="linea-curso" id="curso-portada">TSE013-1 · Trabajo Social y Discapacidad · Universidad de Aysén</p>
     <p class="nombre-eva">Evaluación por casos</p>
-    <p class="cita" style="font-style:italic;">«Un caso, varias miradas: discapacidad, Estado y territorio en la Región de Aysén»</p>
+    <p class="cita" id="cita-portada" style="font-style:italic;">«Un caso, varias miradas: discapacidad, Estado y territorio en la Región de Aysén»</p>
 
-    <div class="bloque-datos">
+    <div class="selector-evaluacion">
+      <label for="curso">Asignatura</label>
+      <select id="curso">
+        <option value="TSE013-1">TSE013-1 · Trabajo Social y Discapacidad</option>
+        <option value="TS1034-1">TS1034-1 · Trabajo Social, Pobreza y Exclusión Social</option>
+      </select>
+    </div>
+
+    <div class="bloque-datos" id="resumen-discapacidad">
       <p><strong>Sobre esta evaluación.</strong> Instrumento sumativo (ponderación <strong>20%</strong>) que evalúa el
       <strong>RAE 1</strong> del curso: analizar situaciones de discapacidad desde los modelos y marcos teóricos estudiados,
       en contextos territoriales de la Región de Aysén.</p>
@@ -264,6 +291,27 @@
       por completar y justificar.</p>
       <p><strong>Puntaje total: 60 puntos</strong> = 2 casos × 30 puntos (15 espacios de lectura + 6 justificaciones +
       5 datos de ficha + 4 datos de tabla, por caso).</p>
+    </div>
+
+    <div class="bloque-datos" id="resumen-pobreza" hidden>
+      <p><strong>Sobre esta evaluación.</strong> Instrumento individual de ponderación <strong>20%</strong> (RAE 2).
+        Reemplaza la exposición en dupla. Cada caso incluye una cartola RSH, una tabla de integrantes ya informada
+        y lecturas desde Bertalanffy, Bronfenbrenner y Luhmann.</p>
+      <p><strong>Puntaje:</strong> 1 punto por cada casilla de la cartola, cada espacio de lectura y cada justificación correcta.
+        Solo cuentan los casos seleccionados.</p>
+      <div class="selector-evaluacion">
+        <label for="nivel">Nivel de dificultad</label>
+        <select id="nivel" aria-describedby="ayuda-nivel estado-nivel">
+          <option value="">Seleccione un nivel</option>
+          <option value="2">Nivel 1 · 2 casos · 70% de exigencia</option>
+          <option value="3">Nivel 2 · 3 casos · 65% de exigencia</option>
+          <option value="4">Nivel 3 · 4 casos · 60% de exigencia</option>
+          <option value="5">Nivel 4 · 5 casos · 50% de exigencia</option>
+        </select>
+        <p id="ayuda-nivel" class="sub">A más casos, menor es el porcentaje de puntos que necesitas para obtener un 4,0.
+          La escala va de 1,0 (0% de logro) a 7,0 (100%).</p>
+        <p id="estado-nivel" role="status"></p>
+      </div>
     </div>
 
     <div class="bloque-datos">
@@ -276,10 +324,12 @@
       <p class="aviso-correo" id="aviso-correo">El correo ingresado no parece institucional (se espera un dominio uaysen.cl).</p>
     </div>
 
-    <h2 style="border-top:none;margin-top:0.6em;padding-top:0;">Elija los 2 casos que resolverá</h2>
-    <p class="sub" style="font-size:0.9em;">Haga clic en dos tarjetas. La selección es definitiva al comenzar la evaluación.</p>
-    <div class="tarjetas-casos" id="tarjetas-casos" role="group" aria-label="Selección de dos casos"></div>
-    <p class="contador-sel" id="contador-sel" role="status">0 de 2 seleccionados</p>
+    <div id="seleccion-casos">
+      <h2 id="titulo-casos" style="border-top:none;margin-top:0.6em;padding-top:0;">Elija los 2 casos que resolverá</h2>
+      <p class="sub" id="ayuda-casos" style="font-size:0.9em;">La selección es definitiva al comenzar la evaluación.</p>
+      <div class="tarjetas-casos" id="tarjetas-casos" role="group" aria-labelledby="titulo-casos"></div>
+      <p class="contador-sel" id="contador-sel" role="status">0 de 2 seleccionados</p>
+    </div>
 
     <button class="boton" id="btn-continuar" disabled>Continuar</button>
   </div>
@@ -289,7 +339,8 @@
 <div class="inicio no-print" id="pantalla-inicio" role="dialog" aria-modal="true" aria-labelledby="titulo-inicio" hidden>
   <div class="tarjeta">
     <h1 id="titulo-inicio">Antes de comenzar</h1>
-    <p><strong>Evaluación por casos · TSE013-1 Trabajo Social y Discapacidad</strong></p>
+    <p><strong id="curso-reglas">Evaluación por casos · TSE013-1 Trabajo Social y Discapacidad</strong></p>
+    <p id="nivel-reglas" hidden></p>
     <p>Esta evaluación se rinde en pantalla completa. Salir de la pestaña, cambiar de ventana o minimizar será registrado y reportado al docente en el PDF final.</p>
     <ul>
       <li>Tus respuestas se guardan automáticamente en este computador a medida que escribes.</li>
@@ -303,7 +354,7 @@
 
 <!-- ==================== Barra fija ==================== -->
 <div class="barra no-print" id="barra" hidden>
-  <span><strong>TSE013-1</strong> · Evaluación por casos</span>
+  <span><strong id="curso-barra">TSE013-1</strong> · Evaluación por casos</span>
   <span class="espacio"></span>
   <span class="cronometro" id="cronometro" role="timer" aria-label="Tiempo transcurrido">Tiempo: 00:00:00</span>
   <span class="contador-salidas" id="contador-salidas">Salidas registradas: 0</span>
@@ -373,17 +424,32 @@
 </main>
 
 <script src="casos-data.js"></script>
+<script src="casos-rsh.js"></script>
 <script>
 (function(){
   "use strict";
 
   /* ==================== CONFIGURACIÓN ==================== */
   var CONFIG = {
-    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxBrC_OaexClHHC03zDYJZKEWjvQouSoy8DWPpsW9amiiKMpx2HaTNQxPvzvLKTu2_A/exec" // URL del despliegue web de Google Apps Script
+    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxyauhTahKdIXaJyKrYwDwpyda2-ZSRI1f_d8ahWcEn6w90C0qCXeRXXcENi_A4yoPW8g/exec" // URL del despliegue web de Google Apps Script
   };
   var DOMINIOS_PERMITIDOS = ["uaysen.cl"];
-  var CASOS_A_ELEGIR = 2;
-  var PREFIJO = "evalCasosTSE013v3::";
+  var CURSOS = {
+    "TSE013-1": {
+      nombre: "TSE013-1 · Trabajo Social y Discapacidad",
+      titulo: "«Un caso, varias miradas: discapacidad, Estado y territorio en la Región de Aysén»",
+      casos: CASOS, prefijo: "evalCasosTSE013v3::"
+    },
+    "TS1034-1": {
+      nombre: "TS1034-1 · Trabajo Social, Pobreza y Exclusión Social",
+      titulo: "Composiciones familiares en el Registro Social de Hogares: lectura de casos desde los modelos sistémicos",
+      casos: RSH_CASOS, prefijo: "evalCasosTS1034v3::"
+    }
+  };
+  var EXIGENCIAS_RSH = {2: 70, 3: 65, 4: 60, 5: 50};
+  var CURSO_ACTIVO = "evalCasos::curso";
+  var curso = "TSE013-1";
+  var nivel = 0;
 
   /* ==================== ESTADO ==================== */
   var seleccion = [];          // ids de casos elegidos, en orden de elección
@@ -412,23 +478,35 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ toast.classList.remove("visible"); }, 2600);
   }
-  function lsSet(k,v){ try{ localStorage.setItem(PREFIJO + k, v); }catch(e){} }
-  function lsGet(k){ try{ return localStorage.getItem(PREFIJO + k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(CURSOS[curso].prefijo + k, v); }catch(e){} }
+  function lsGet(k){ try{ return localStorage.getItem(CURSOS[curso].prefijo + k); }catch(e){ return null; } }
+  function esPobreza(){ return curso === "TS1034-1"; }
+  function cantidadCasos(){ return esPobreza() ? nivel : 2; }
+  function puntosCasoRSH(c){
+    return c.ficha.filas.filter(function(f){ return f.id; }).length +
+      c.lecturas.reduce(function(total, lec){ return total + lec.texto.split("⟦").length - 1 + 2; }, 0);
+  }
+  function resumenNivel(){
+    return "Nivel " + (nivel - 1) + " · " + nivel + " casos · " +
+      EXIGENCIAS_RSH[nivel] + "% de exigencia para obtener un 4,0.";
+  }
 
   /* ==================== PORTADA: tarjetas de casos ==================== */
   function casoPorId(id){
-    for(var i=0;i<CASOS.length;i++){ if(CASOS[i].id === id){ return CASOS[i]; } }
+    var casos = CURSOS[curso].casos;
+    for(var i=0;i<casos.length;i++){ if(casos[i].id === id){ return casos[i]; } }
     return null;
   }
   function renderTarjetas(){
     var cont = $("tarjetas-casos");
     cont.innerHTML = "";
-    CASOS.forEach(function(c){
+    CURSOS[curso].casos.forEach(function(c){
       var b = document.createElement("button");
       b.type = "button";
       b.className = "tarjeta-caso";
       b.setAttribute("role","checkbox");
       b.setAttribute("aria-checked", seleccion.indexOf(c.id) >= 0 ? "true" : "false");
+      b.disabled = esPobreza() && (!!inicioTS || nivel === RSH_CASOS.length);
       b.dataset.casoId = c.id;
       var esMuestra = /MUESTRA/.test(c.titulo) || /MUESTRA/.test(c.resumen || "");
       b.innerHTML =
@@ -441,20 +519,55 @@
     actualizarContadorSel();
   }
   function actualizarContadorSel(){
-    $("contador-sel").textContent = seleccion.length + " de " + CASOS_A_ELEGIR + " seleccionados";
+    $("contador-sel").textContent = seleccion.length + " de " + cantidadCasos() + " seleccionados";
     validarContinuar();
   }
+  function actualizarPortada(){
+    var pobreza = esPobreza();
+    $("curso-portada").textContent = CURSOS[curso].nombre + " · Universidad de Aysén";
+    $("cita-portada").textContent = CURSOS[curso].titulo;
+    $("curso-reglas").textContent = "Evaluación por casos · " + CURSOS[curso].nombre;
+    $("curso-barra").textContent = curso;
+    $("resumen-discapacidad").hidden = pobreza;
+    $("resumen-pobreza").hidden = !pobreza;
+    $("nivel").value = nivel || "";
+    $("nivel").disabled = pobreza && !!inicioTS;
+    $("estado-nivel").textContent = pobreza && nivel ? resumenNivel() : "";
+    $("nivel-reglas").hidden = !pobreza || !nivel;
+    $("nivel-reglas").textContent = pobreza && nivel ? resumenNivel() : "";
+    $("seleccion-casos").hidden = pobreza && !nivel;
+    $("titulo-casos").textContent = pobreza && nivel === RSH_CASOS.length
+      ? "Casos incluidos en la evaluación" : "Elija los " + cantidadCasos() + " casos que resolverá";
+    $("ayuda-casos").textContent = pobreza && inicioTS
+      ? "Esta evaluación ya comenzó. El nivel y los casos no se pueden cambiar."
+      : pobreza && nivel === RSH_CASOS.length
+        ? "Este nivel incluye los cinco casos del banco."
+        : "La selección es definitiva al comenzar la evaluación.";
+    renderTarjetas();
+  }
+  $("curso").addEventListener("change", function(){
+    curso = $("curso").value;
+    try{ localStorage.setItem(CURSO_ACTIVO, curso); }catch(e){}
+    restaurarPortada();
+  });
+  $("nivel").addEventListener("change", function(){
+    nivel = Number($("nivel").value);
+    seleccion = nivel === RSH_CASOS.length ? RSH_CASOS.map(function(c){ return c.id; }) : [];
+    lsSet("nivel", nivel);
+    lsSet("seleccion", JSON.stringify(seleccion));
+    actualizarPortada();
+  });
   $("tarjetas-casos").addEventListener("click", function(ev){
     var t = ev.target.closest(".tarjeta-caso");
-    if(!t){ return; }
+    if(!t || t.disabled){ return; }
     var id = Number(t.dataset.casoId);
     var pos = seleccion.indexOf(id);
     if(pos >= 0){
       seleccion.splice(pos,1);
       t.setAttribute("aria-checked","false");
     }else{
-      if(seleccion.length >= CASOS_A_ELEGIR){
-        aviso("Ya seleccionaste " + CASOS_A_ELEGIR + " casos. Desmarca uno para cambiar.");
+      if(seleccion.length >= cantidadCasos()){
+        aviso("Ya seleccionaste " + cantidadCasos() + " casos. Desmarca uno para cambiar.");
         return;
       }
       seleccion.push(id);
@@ -475,7 +588,7 @@
     return DOMINIOS_PERMITIDOS.some(function(d){ return dom === d || dom.slice(-(d.length+1)) === "." + d; });
   }
   function validarContinuar(){
-    var ok = seleccion.length === CASOS_A_ELEGIR &&
+    var ok = cantidadCasos() > 0 && seleccion.length === cantidadCasos() &&
              $("nombre").value.trim() !== "" &&
              correoValido();
     $("btn-continuar").disabled = !ok;
@@ -510,13 +623,18 @@
     return '<input class="campo ' + cls + '" type="text" id="' + esc(id) + '" aria-label="' + esc(aria) + '" autocomplete="off">';
   }
   function renderFicha(c){
+    var columnas = c.ficha.columnas || ["Dato", "Detalle"];
     var html = '<h3>' + esc(c.ficha.titulo) + ' (1 punto por dato)</h3>' +
       '<p>' + esc(c.ficha.intro || "") + '</p>' +
-      '<table><thead><tr><th>Dato</th><th>Detalle</th></tr></thead><tbody>';
+      '<table' + (esPobreza() ? ' class="ficha-rsh"' : '') + '><thead><tr>' +
+      columnas.map(function(col){ return '<th scope="col">' + esc(col) + '</th>'; }).join("") +
+      '</tr></thead><tbody>';
     c.ficha.filas.forEach(function(f){
       if(f.id){
+        var etiqueta = [f.prefijo, f.label, f.sufijo].filter(Boolean).join(" ");
         html += '<tr><td><label for="' + esc(f.id) + '">' + esc(f.label) + '</label></td>' +
-                '<td>' + campoHTML(f.id, "celda", f.label) + '</td></tr>';
+                '<td>' + (f.prefijo ? esc(f.prefijo) + ' ' : '') +
+                campoHTML(f.id, "celda", etiqueta) + (f.sufijo ? ' ' + esc(f.sufijo) : '') + '</td></tr>';
       }else{
         html += '<tr><td>' + esc(f.label) + '</td><td>' + esc(f.valor) + '</td></tr>';
       }
@@ -524,9 +642,12 @@
     return html + '</tbody></table>';
   }
   function renderTabla(c){
-    var html = '<h3>' + esc(c.tabla.titulo) + ' (1 punto por celda vacía)</h3>' +
+    var pobreza = esPobreza();
+    var html = '<h3 id="tabla-c' + c.id + '">' + esc(c.tabla.titulo) +
+      (pobreza ? '' : ' (1 punto por celda vacía)') + '</h3>' +
+      (pobreza ? '<div class="tabla-integrantes" role="region" aria-labelledby="tabla-c' + c.id + '" tabindex="0">' : '') +
       '<table><thead><tr>' +
-      c.tabla.columnas.map(function(col){ return '<th>' + esc(col) + '</th>'; }).join("") +
+      c.tabla.columnas.map(function(col){ return '<th scope="col">' + esc(col) + '</th>'; }).join("") +
       '</tr></thead><tbody>';
     c.tabla.filas.forEach(function(f){
       html += '<tr>';
@@ -544,7 +665,7 @@
       });
       html += '</tr>';
     });
-    return html + '</tbody></table>';
+    return html + '</tbody></table>' + (pobreza ? '</div>' : '');
   }
   function renderLectura(c, lec, subNum){
     var cid = "c" + c.id;
@@ -580,23 +701,29 @@
   function renderCaso(c, orden){
     var num = orden + 1;
     var html = '<section>' +
-      '<h2>' + esc(c.titulo) + '</h2>' +
-      '<h3>' + num + '.1 Línea de tiempo del caso</h3>' +
-      '<figure><img src="' + esc(c.timeline.imagen) + '" alt="Línea de tiempo de los momentos históricos de la mirada hacia la discapacidad destacados en este caso">' +
-      '<figcaption class="epigrafe">Figura ' + num + '. Momentos históricos de la mirada hacia la discapacidad destacados en este caso.</figcaption></figure>';
-    if(c.timeline.anclajes && c.timeline.anclajes.length){
+      '<h2>' + esc(c.titulo) + '</h2>';
+    if(c.imagen){
+      html += '<figure class="imagen-rsh"><img src="' + esc(c.imagen) + '" alt="">' +
+        '<figcaption class="epigrafe">Ilustración de contexto generada con fines didácticos; no corresponde a personas reales.</figcaption></figure>';
+    }
+    if(c.timeline){
+      html += '<h3>' + num + '.1 Línea de tiempo del caso</h3>' +
+        '<figure><img src="' + esc(c.timeline.imagen) + '" alt="Línea de tiempo de los momentos históricos de la mirada hacia la discapacidad destacados en este caso">' +
+        '<figcaption class="epigrafe">Figura ' + num + '. Momentos históricos de la mirada hacia la discapacidad destacados en este caso.</figcaption></figure>';
+    }
+    if(c.timeline && c.timeline.anclajes && c.timeline.anclajes.length){
       html += '<ul class="anclajes">';
       c.timeline.anclajes.forEach(function(a){
         html += '<li><span class="era">' + esc(a.era) + ':</span> ' + esc(a.hecho) + '</li>';
       });
       html += '</ul>';
     }
-    html += '<h3>' + num + '.2 Relato del caso</h3>';
+    html += '<h3>' + (esPobreza() ? '' : num + '.2 ') + 'Relato del caso</h3>';
     c.relato.forEach(function(p){ html += '<p>' + esc(p) + '</p>'; });
     html += renderFicha(c);
     html += renderTabla(c);
     c.lecturas.forEach(function(lec, i){
-      html += renderLectura(c, lec, num + "." + (5 + i));
+      html += renderLectura(c, lec, (esPobreza() ? c.id : num) + "." + (5 + i));
     });
     html += '</section>';
     return html;
@@ -617,23 +744,25 @@
     };
   }
   function construirBanco(){
-    var terminos = [];
+    var terminos = esPobreza() ? RSH_TERMINOS.slice() : [];
     var vistos = {};
-    seleccion.forEach(function(id){
-      var c = casoPorId(id);
-      if(!c){ return; }
-      c.lecturas.forEach(function(lec){
-        lec.espacios.forEach(function(e){
-          var t = e.respuesta;
-          var clave = t.toLowerCase();
-          if(!vistos[clave]){ vistos[clave] = true; terminos.push(t); }
+    if(!esPobreza()){
+      seleccion.forEach(function(id){
+        var c = casoPorId(id);
+        if(!c){ return; }
+        c.lecturas.forEach(function(lec){
+          lec.espacios.forEach(function(e){
+            var t = e.respuesta;
+            var clave = t.toLowerCase();
+            if(!vistos[clave]){ vistos[clave] = true; terminos.push(t); }
+          });
         });
       });
-    });
-    DISTRACTORES.forEach(function(t){
-      var clave = t.toLowerCase();
-      if(!vistos[clave]){ vistos[clave] = true; terminos.push(t); }
-    });
+      DISTRACTORES.forEach(function(t){
+        var clave = t.toLowerCase();
+        if(!vistos[clave]){ vistos[clave] = true; terminos.push(t); }
+      });
+    }
     var rng = mulberry32(hashSemilla($("email").value.trim().toLowerCase()));
     for(var i=terminos.length-1;i>0;i--){
       var j = Math.floor(rng() * (i+1));
@@ -651,10 +780,25 @@
   }
 
   /* ==================== CONTENIDO COMPLETO ==================== */
+  function encabezadoRSH(nombre, email){
+    var puntos = seleccion.reduce(function(total, id){ return total + puntosCasoRSH(casoPorId(id)); }, 0);
+    return '<header class="portada-doc">' +
+      '<p class="linea-curso">' + esc(CURSOS[curso].nombre) + ' · Universidad de Aysén</p>' +
+      '<p class="tipo">EVALUACIÓN SUMATIVA (ponderación 20% · RAE 2)</p>' +
+      '<h1>' + esc(CURSOS[curso].titulo) + '</h1>' +
+      '<p>Estudiante: ' + nombre + ' · Correo: ' + email + '</p>' +
+      '<p class="sub">' + resumenNivel() + ' Puntaje máximo: ' + puntos + ' puntos.</p>' +
+      '</header><section><h2>Indicaciones generales</h2><ol>' +
+      '<li>La evaluación es individual y reemplaza la exposición en dupla del RAE 2. Todos los nombres, folios y datos de los casos son simulados.</li>' +
+      '<li>Complete los datos faltantes de la cartola RSH usando el relato. Algunos datos debe inferirlos o calcularlos. Verifique la tabla de integrantes con el relato.</li>' +
+      '<li>Complete cinco espacios y justifique dos conceptos por cada lectura. Puede apoyarse en el banco de términos, que incluye distractores.</li>' +
+      '<li>Cada casilla de la cartola, espacio de lectura y justificación correcta vale 1 punto. La escala va de 1,0 (0% de logro) a 7,0 (100%); el 4,0 se obtiene en el porcentaje de exigencia de su nivel.</li>' +
+      '</ol></section>';
+  }
   function construirContenido(){
     var nombre = esc($("nombre").value.trim());
     var email = esc($("email").value.trim());
-    var html =
+    var html = esPobreza() ? encabezadoRSH(nombre, email) :
       '<header class="portada-doc">' +
         '<p class="linea-curso">TSE013-1 · Trabajo Social y Discapacidad · Universidad de Aysén</p>' +
         '<p class="tipo">EVALUACIÓN SUMATIVA (ponderación 20% · RAE 1)</p>' +
@@ -672,10 +816,12 @@
           '<li>Complete cada espacio con la palabra o frase que corresponde. Puede apoyarse en el Banco de términos (Sección 0), que se presenta como lista única mezclada e incluye términos que NO se usan en ninguna lectura (distractores). Al final de cada lectura, JUSTIFIQUE dos de los conceptos que completó: indique qué elemento concreto del caso demuestra que ese concepto aplica.</li>' +
           '<li>Eje transversal: cada caso dialoga con los momentos históricos de la relación discapacidad—Estado (marginación y caridad, encierro fabril, medicalización y eugenesia, Estado de bienestar, modelo social, gobierno neoliberal y CDPD). La línea de tiempo de cada caso destaca los momentos en juego.</li>' +
         '</ol>' +
-      '</section>' +
+      '</section>';
+    html +=
       '<section>' +
         '<h2>Sección 0 · Banco de términos</h2>' +
-        '<p>Lista única y mezclada: cada término puede pertenecer a cualquiera de los modelos o marcos del curso; la lista incluye distractores que no se usan en ninguna lectura. Un mismo término es respuesta en una sola lectura.</p>' +
+        '<p>Lista única y mezclada: cada término puede pertenecer a cualquiera de los modelos o marcos del curso; la lista incluye distractores que no se usan en ninguna lectura.' +
+          (esPobreza() ? '' : ' Un mismo término es respuesta en una sola lectura.') + '</p>' +
         '<p class="nota-chips no-print">Si lo necesitas, haz clic en un término para insertarlo en el último campo donde estabas escribiendo.</p>' +
         '<div class="banco" id="banco-terminos"></div>' +
       '</section>';
@@ -686,7 +832,8 @@
     html +=
       '<section>' +
         '<h2>Declaración y firma</h2>' +
-        '<p>Declaro que esta evaluación fue resuelta de manera individual, con apoyo exclusivo de los materiales entregados y de las clases del curso.</p>' +
+        '<p>Declaro que esta evaluación fue resuelta de manera individual, con apoyo exclusivo de los materiales entregados' +
+          (esPobreza() ? ' en el documento' : '') + ' y de las clases del curso.</p>' +
         '<p><label for="firma">Firma: <input class="campo en-linea" type="text" id="firma" autocomplete="off" style="min-width:30ch;"></label></p>' +
       '</section>' +
       '<footer class="pie-pdf solo-impresion" id="pie-pdf">' +
@@ -772,11 +919,16 @@
     $("contenido").hidden = false;
     $("barra").hidden = false;
     document.body.classList.add("con-barra");
+    ajustarBarra();
     actualizarContadorSalidas();
     actualizarCronometro();
     cronoTimer = setInterval(actualizarCronometro, 1000);
     window.scrollTo(0,0);
   });
+  function ajustarBarra(){
+    document.body.style.setProperty("--alto-barra", ($("barra").offsetHeight + 20) + "px");
+  }
+  window.addEventListener("resize", ajustarBarra);
 
   /* ==================== Registro de integridad ==================== */
   function hora(fecha){
@@ -867,7 +1019,7 @@
     var titulos = seleccion.map(function(id){
       var c = casoPorId(id);
       return c ? "caso " + c.id : String(id);
-    }).join(" y ");
+    }).join(esPobreza() ? ", " : " y ");
     $("pie-identidad").textContent =
       "Estudiante: " + nombre + " · Correo: " + email + " · Casos rendidos: " + titulos;
     $("pie-tiempo").textContent =
@@ -903,7 +1055,7 @@
         respuestas[campo.id] = campo.value;
       }
     });
-    return {
+    var payload = {
       nombre: $("nombre").value.trim(),
       email: $("email").value.trim(),
       casos: seleccion.slice(),
@@ -913,13 +1065,18 @@
       respuestas: respuestas,
       conceptosJustificados: conceptos
     };
+    if(esPobreza()){
+      payload.instrumento = curso;
+      payload.nivel = nivel;
+    }
+    return payload;
   }
   function limpiarAutoguardado(){
     try{
       var borrar = [];
       for(var i=0;i<localStorage.length;i++){
         var k = localStorage.key(i);
-        if(k && k.indexOf(PREFIJO) === 0){ borrar.push(k); }
+        if(k && k.indexOf(CURSOS[curso].prefijo) === 0){ borrar.push(k); }
       }
       borrar.forEach(function(k){ localStorage.removeItem(k); });
     }catch(e){}
@@ -935,12 +1092,27 @@
     enviando = true;
     $("btn-enviar").disabled = true;
     $("aviso-guardado").textContent = "Enviando…";
-    fetch(CONFIG.APPS_SCRIPT_URL, {
-      method: "POST",
-      headers: {"Content-Type": "text/plain"},
-      body: JSON.stringify(construirPayload())
+    var verificar = esPobreza()
+      ? fetch(CONFIG.APPS_SCRIPT_URL + "?instrumento=" + encodeURIComponent(curso)).then(function(resp){
+          if(!resp.ok){ return false; }
+          return resp.json().then(function(estado){ return estado.instrumento === curso && estado.ok === true; },
+            function(){ return false; });
+        })
+      : Promise.resolve(true);
+    verificar.then(function(habilitado){
+      if(!habilitado){ throw new Error("El envío en línea para TS1034-1 todavía no está habilitado."); }
+      return fetch(CONFIG.APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: {"Content-Type": "text/plain"},
+        body: JSON.stringify(construirPayload())
+      });
     }).then(function(resp){
       if(!resp.ok){ throw new Error("HTTP " + resp.status); }
+      return resp.json();
+    }).then(function(resultado){
+      if(resultado.ok !== true || (esPobreza() && resultado.instrumento !== curso)){
+        throw new Error("El sistema no confirmó la recepción del envío.");
+      }
       limpiarAutoguardado();
       if(cronoTimer){ clearInterval(cronoTimer); }
       $("confirmacion-detalle").textContent =
@@ -948,9 +1120,11 @@
         "). Duración registrada: " + formatoDuracion(duracionSeg()) + ".";
       $("confirmacion").classList.add("visible");
       $("aviso-guardado").textContent = "Evaluación enviada";
-    }).catch(function(){
+    }).catch(function(error){
+      var detalle = error.message === "El envío en línea para TS1034-1 todavía no está habilitado."
+        ? error.message : "No se pudo confirmar la recepción de tus respuestas.";
       $("modal-envio-texto").textContent =
-        "Hubo un problema al enviar tus respuestas (revisa tu conexión). Tus respuestas siguen guardadas en este computador: puedes reintentar o descargar el PDF de respaldo.";
+        detalle + " Tus respuestas siguen guardadas en este computador: puedes reintentar o descargar el PDF de respaldo.";
       $("modal-envio").classList.add("visible");
       $("aviso-guardado").textContent = "Respuestas guardadas localmente";
     }).finally(function(){
@@ -969,13 +1143,18 @@
   });
 
   /* ==================== Restauración inicial de la portada ==================== */
-  (function restaurarPortada(){
-    var n = lsGet("nombre"); if(n !== null){ $("nombre").value = n; }
-    var e = lsGet("email");  if(e !== null){ $("email").value = e; }
+  function restaurarPortada(){
+    $("nombre").value = lsGet("nombre") || "";
+    $("email").value = lsGet("email") || "";
+    nivel = esPobreza() ? Number(lsGet("nivel")) : 0;
+    if(!EXIGENCIAS_RSH[nivel]){ nivel = 0; }
+    seleccion = [];
+    salidas = [];
+    inicioTS = inicioISO = null;
     try{
       var sel = JSON.parse(lsGet("seleccion") || "[]");
       if(Array.isArray(sel)){
-        seleccion = sel.filter(function(id){ return casoPorId(Number(id)); }).map(Number);
+        seleccion = Array.from(new Set(sel.map(Number).filter(casoPorId))).slice(0, cantidadCasos());
       }
     }catch(e2){}
     try{
@@ -983,13 +1162,18 @@
       if(Array.isArray(sal)){ salidas = sal; }
     }catch(e3){}
     var ini = lsGet("inicioISO");
-    if(ini){
+    if(ini && seleccion.length === cantidadCasos() && cantidadCasos() > 0){
       var t = Date.parse(ini);
       if(!isNaN(t)){ inicioTS = t; inicioISO = ini; }
     }
-    renderTarjetas();
-    validarContinuar();
-  })();
+    actualizarPortada();
+  }
+  try{
+    var cursoGuardado = localStorage.getItem(CURSO_ACTIVO);
+    if(Object.hasOwn(CURSOS, cursoGuardado)){ curso = cursoGuardado; }
+  }catch(e){}
+  $("curso").value = curso;
+  restaurarPortada();
 })();
 </script>
 </body>
